@@ -1,0 +1,64 @@
+import { setupServer } from "msw/node";
+import { handlers } from "@/mocks/handlers";
+
+// 静默模式控制
+const SILENT_MODE = process.env.SILENT_MODE === "true";
+const silentLog = (...args: unknown[]) => {
+  if (!SILENT_MODE) {
+    console.log(...args);
+  }
+};
+
+// 创建MSW服务器实例
+export const server = setupServer(...handlers);
+
+/**
+ * 设置Mock服务器，用于开发和测试环境
+ * 只在非生产环境下启用
+ */
+export function setupMocks(): void {
+  // 生产环境安全检查
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Mocks should not be used in production environment");
+  }
+
+  // 启动Mock服务器
+  server.listen({
+    onUnhandledRequest: "warn",
+  });
+
+  silentLog("🔧 Mock server started for Home Assistant API");
+  silentLog("📍 Mocked endpoints:");
+  silentLog("   - GET /api/");
+  silentLog("   - GET /api/states");
+  silentLog("   - POST /api/services/<domain>/<service>");
+  silentLog("   - GET /api/history");
+  silentLog("   - GET /api/logbook");
+  silentLog("   - GET /api/events");
+  silentLog("   - GET /api/camera_proxy/<entity_id>");
+  silentLog("   - GET /api/config");
+  silentLog("   - GET /api/components");
+  silentLog("   - GET /api/services");
+  silentLog("   - POST /api/states/<entity_id>");
+  silentLog("   - DELETE /api/states/<entity_id>");
+
+  // 优雅关闭处理
+  process.once("SIGTERM", () => server.close());
+  process.once("SIGINT", () => server.close());
+}
+
+/**
+ * 关闭Mock服务器
+ */
+export function shutdownMocks(): void {
+  server.close();
+  silentLog("🔧 Mock server stopped");
+}
+
+/**
+ * 重置Mock处理器
+ */
+export function resetHandlers(): void {
+  server.resetHandlers();
+  silentLog("🔧 Mock handlers reset to default");
+}

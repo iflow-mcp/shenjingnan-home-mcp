@@ -1,11 +1,11 @@
 {
-  "name": "home-mcp",
+  "name": "@iflow-mcp/shenjingnan-home-mcp",
   "version": "0.0.11",
   "description": "Home Assistant MCP Server - A Model Context Protocol server for smart home integration",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "home-mcp": "./dist/index.js"
+    "iflow-mcp_shenjingnan-home-mcp": "./dist/index.js"
   },
   "scripts": {
     "dev": "nodemon --watch \"src/**/*\" --ext ts,js --exec \"tsup --watch --config config/tsup.config.ts && node dist/index.js\"",

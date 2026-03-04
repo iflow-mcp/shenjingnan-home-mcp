@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+
+// 静默模式控制
+if (process.env.SILENT_MODE === "true") {
+  const originalConsoleLog = console.log;
+  console.log = (...args: unknown[]) => {
+    // 检查参数是否为 JSON 对象（MCP 协议响应）
+    const firstArg = args[0];
+    if (firstArg !== undefined && typeof firstArg === 'object' && firstArg !== null) {
+      originalConsoleLog(...args);
+    }
+    // 否则忽略非 JSON 的日志输出
+  };
+}
+
+import { BestMCP, Param, Tool } from "bestmcp";
+import z from "zod";
+import { LightControlService, SwitchService } from "@/services";
+import type { HassConfig, HassHistory, HassLogbook, HassMinimalHistory, HassState } from "@/types";
+import { buildPath, getPackageVersion, separatePathParams } from "@/utils";
